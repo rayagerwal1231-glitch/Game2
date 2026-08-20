@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coin Clicker Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        #gameContainer {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            height: 600px;
+            background: linear-gradient(to bottom, #2c3e50, #34495e);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #f39c12;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        #coinDisplay {
+            text-align: center;
+            font-size: 48px;
+            color: #f39c12;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+        }
+
+        #clickButton {
+            display: block;
+            width: 200px;
+            height: 200px;
+            margin: 30px auto;
+            background: radial-gradient(circle, #f39c12, #e67e22);
+            border: 8px solid #d68910;
+            border-radius: 50%;
+            font-size: 72px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.1s;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        #clickButton:active {
+            transform: scale(0.95);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .coin-pop {
+            position: absolute;
+            font-size: 24px;
+            color: #f39c12;
+            font-weight: bold;
+            pointer-events: none;
+            animation: popUp 1s ease-out forwards;
+        }
+
+        @keyframes popUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px);
+            }
+        }
+
+        #levelInfo {
+            text-align: center;
+            color: white;
+            font-size: 20px;
+            margin: 20px 0;
+        }
+
+        .level-bar {
+            width: 100%;
+            height: 30px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .level-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            transition: width 0.3s;
+            border-radius: 15px;
+        }
+
+        .upgrade-section {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .upgrade-section h3 {
+            color: #3498db;
+            margin-bottom: 15px;
+        }
+
+        .upgrade-btn {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .upgrade-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .upgrade-btn:disabled {
+            background: #7f8c8d;
+            cursor: not-allowed;
+        }
+
+        .stats {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 15px;
+            margin-top: 20px;
+            color: white;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            font-size: 16px;
+        }
+
+        #saveBtn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        #saveBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <h1>💰 Coin Clicker 💰</h1>
+        
+        <div id="coinDisplay">0</div>
+        
+        <button id="clickButton">💰</button>
+        
+        <div id="levelInfo">
+            <div>Level: <span id="currentLevel">1</span></div>
+            <div class="level-bar">
+                <div class="level-progress" id="levelProgress"></div>
+            </div>
+            <div>XP: <span id="currentXP">0</span> / <span id="requiredXP">100</span></div>
+        </div>
+
+        <div class="stats">
+            <h3>📊 Statistics</h3>
+            <div class="stat-row">
+                <span>Coins per Click:</span>
+                <span id="coinsPerClick">2</span>
+            </div>
+            <div class="stat-row">
+                <span>Total Clicks:</span>
+                <span id="totalClicks">0</span>
+            </div>
+            <div class="stat-row">
+                <span>Multiplier:</span>
+                <span id="multiplier">x1</span>
+            </div>
+        </div>
+
+        <div class="upgrade-section">
+            <h3>⬆️ Upgrades</h3>
+            
+            <button class="upgrade-btn" id="upgrade1">
+                <span>Double Click Value (Level <span id="upgrade1Level">0</span>)</span>
+                <span id="upgrade1Cost">100 coins</span>
+            </button>
+            
+            <button class="upgrade-btn" id="upgrade2">
+                <span>Auto Clicker (Level <span id="upgrade2Level">0</span>)</span>
+                <span id="upgrade2Cost">500 coins</span>
+            </button>
+            
+            <button class="upgrade-btn" id="upgrade3">
+                <span>Mega Multiplier (Level <span id="upgrade3Level">0</span>)</span>
+                <span id="upgrade3Cost">1000 coins</span>
+            </button>
+        </div>
+
+        <button id="saveBtn">💾 Save Progress</button>
+    </div>
+
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        // Game state
+        let gameState = {
+            coins: 0,
+            coinsPerClick: 2,
+            level: 1,
+            xp: 0,
+            requiredXP: 100,
+            totalClicks: 0,
+            multiplier: 1,
+            upgrades: {
+                clickValue: 0,
+                autoClicker: 0,
+                multiplier: 0
+            }
+        };
+
+        // DOM elements
+        const coinDisplay = document.getElementById('coinDisplay');
+        const clickButton = document.getElementById('clickButton');
+        const currentLevel = document.getElementById('currentLevel');
+        const currentXP = document.getElementById('currentXP');
+        const requiredXP = document.getElementById('requiredXP');
+        const levelProgress = document.getElementById('levelProgress');
+        const coinsPerClickDisplay = document.getElementById('coinsPerClick');
+        const totalClicksDisplay = document.getElementById('totalClicks');
+        const multiplierDisplay = document.getElementById('multiplier');
+        const saveBtn = document.getElementById('saveBtn');
+
+        // Upgrade buttons
+        const upgrade1Btn = document.getElementById('upgrade1');
+        const upgrade2Btn = document.getElementById('upgrade2');
+        const upgrade3Btn = document.getElementById('upgrade3');
+
+        // Load saved game
+        function loadGame() {
+            const saved = localStorage.getItem('coinClickerGame');
+            if (saved) {
+                gameState = JSON.parse(saved);
+                updateDisplay();
+            }
+        }
+
+        // Save game
+        function saveGame() {
+            localStorage.setItem('coinClickerGame', JSON.stringify(gameState));
+            
+            // Send to Telegram
+            if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+                tg.sendData(JSON.stringify({
+                    coins: gameState.coins,
+                    game: 'clicker'
+                }));
+            }
+            
+            showNotification('Game Saved! ✅');
+        }
+
+        // Show notification
+        function showNotification(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            div.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: rgba(46, 204, 113, 0.9);
+                color: white;
+                padding: 15px 30px;
+                border-radius: 10px;
+                font-weight: bold;
+                z-index: 1000;
+            `;
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 2000);
+        }
+
+        // Click handler
+        clickButton.addEventListener('click', (e) => {
+            const earnedCoins = gameState.coinsPerClick * gameState.multiplier;
+            gameState.coins += earnedCoins;
+            gameState.totalClicks++;
+            gameState.xp += earnedCoins;
+            
+            // Show coin pop animation
+            const coinPop = document.createElement('div');
+            coinPop.className = 'coin-pop';
+            coinPop.textContent = `+${earnedCoins}`;
+            coinPop.style.left = e.offsetX + 'px';
+            coinPop.style.top = e.offsetY + 'px';
+            clickButton.appendChild(coinPop);
+            setTimeout(() => coinPop.remove(), 1000);
+            
+            // Check level up
+            if (gameState.xp >= gameState.requiredXP) {
+                levelUp();
+            }
+            
+            updateDisplay();
+        });
+
+        // Level up
+        function levelUp() {
+            gameState.level++;
+            gameState.xp = 0;
+            gameState.requiredXP = Math.floor(gameState.requiredXP * 1.5);
+            gameState.coinsPerClick += 1;
+            showNotification(`Level Up! Now Level ${gameState.level} 🎉`);
+        }
+
+        // Update display
+        function updateDisplay() {
+            coinDisplay.textContent = Math.floor(gameState.coins);
+            currentLevel.textContent = gameState.level;
+            currentXP.textContent = Math.floor(gameState.xp);
+            requiredXP.textContent = gameState.requiredXP;
+            coinsPerClickDisplay.textContent = gameState.coinsPerClick * gameState.multiplier;
+            totalClicksDisplay.textContent = gameState.totalClicks;
+            multiplierDisplay.textContent = `x${gameState.multiplier}`;
+            
+            const progress = (gameState.xp / gameState.requiredXP) * 100;
+            levelProgress.style.width = progress + '%';
+            
+            updateUpgradeButtons();
+        }
+
+        // Update upgrade buttons
+        function updateUpgradeButtons() {
+            // Upgrade 1: Double Click Value
+            const cost1 = 100 * Math.pow(2, gameState.upgrades.clickValue);
+            document.getElementById('upgrade1Cost').textContent = `${cost1} coins`;
+            document.getElementById('upgrade1Level').textContent = gameState.upgrades.clickValue;
+            upgrade1Btn.disabled = gameState.coins < cost1;
+            
+            // Upgrade 2: Auto Clicker
+            const cost2 = 500 * Math.pow(3, gameState.upgrades.autoClicker);
+            document.getElementById('upgrade2Cost').textContent = `${cost2} coins`;
+            document.getElementById('upgrade2Level').textContent = gameState.upgrades.autoClicker;
+            upgrade2Btn.disabled = gameState.coins < cost2;
+            
+            // Upgrade 3: Multiplier
+            const cost3 = 1000 * Math.pow(4, gameState.upgrades.multiplier);
+            document.getElementById('upgrade3Cost').textContent = `${cost3} coins`;
+            document.getElementById('upgrade3Level').textContent = gameState.upgrades.multiplier;
+            upgrade3Btn.disabled = gameState.coins < cost3;
+        }
+
+        // Upgrade 1: Double Click Value
+        upgrade1Btn.addEventListener('click', () => {
+            const cost = 100 * Math.pow(2, gameState.upgrades.clickValue);
+            if (gameState.coins >= cost) {
+                gameState.coins -= cost;
+                gameState.upgrades.clickValue++;
+                gameState.coinsPerClick *= 2;
+                showNotification('Click Value Doubled! 💪');
+                updateDisplay();
+            }
+        });
+
+        // Upgrade 2: Auto Clicker
+        upgrade2Btn.addEventListener('click', () => {
+            const cost = 500 * Math.pow(3, gameState.upgrades.autoClicker);
+            if (gameState.coins >= cost) {
+                gameState.coins -= cost;
+                gameState.upgrades.autoClicker++;
+                showNotification('Auto Clicker Upgraded! 🤖');
+                updateDisplay();
+            }
+        });
+
+        // Upgrade 3: Multiplier
+        upgrade3Btn.addEventListener('click', () => {
+            const cost = 1000 * Math.pow(4, gameState.upgrades.multiplier);
+            if (gameState.coins >= cost) {
+                gameState.coins -= cost;
+                gameState.upgrades.multiplier++;
+                gameState.multiplier++;
+                showNotification('Multiplier Increased! 🚀');
+                updateDisplay();
+            }
+        });
+
+        // Auto clicker
+        setInterval(() => {
+            if (gameState.upgrades.autoClicker > 0) {
+                const autoCoins = gameState.upgrades.autoClicker * gameState.coinsPerClick;
+                gameState.coins += autoCoins;
+                gameState.xp += autoCoins;
+                
+                if (gameState.xp >= gameState.requiredXP) {
+                    levelUp();
+                }
+                
+                updateDisplay();
+            }
+        }, 1000);
+
+        // Save button
+        saveBtn.addEventListener('click', saveGame);
+
+        // Auto save every 30 seconds
+        setInterval(saveGame, 30000);
+
+        // Load game on start
+        loadGame();
+        updateDisplay();
+    </script>
+</body>
+</html>
